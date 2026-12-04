@@ -2,26 +2,31 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreMediaRequest;
-use App\Http\Requests\UpdateMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/**
+ * Endpoint katalog (public) + koleksi milik pengguna yang login (protected).
+ * Operasi tambah/ubah/hapus media dipindah ke Creator Studio (khusus role creator).
+ */
 class MediaController extends Controller
 {
+    /**
+     * GET /api/v1/medias  (public)
+     */
     public function index(Request $request): JsonResponse
     {
-        $query = Media::query();
+        $query = Media::query()->with('creator');
 
         // Filter pencarian berdasarkan judul
-        if ($request->has('search') && $request->input('search') !== '') {
+        if ($request->filled('search')) {
             $query->where('judul', 'like', '%' . $request->input('search') . '%');
         }
 
         // Filter berdasarkan jenis
-        if ($request->has('jenis') && $request->input('jenis') !== '') {
+        if ($request->filled('jenis')) {
             $query->where('jenis', $request->input('jenis'));
         }
 
@@ -36,75 +41,74 @@ class MediaController extends Controller
         ]);
     }
 
+    /**
+     * GET /api/v1/medias/{media}  (public)
+     */
     public function show(Media $media): JsonResponse
     {
         return response()->json([
             'success' => true,
-            'data' => new MediaResource($media->load('pengguna')),
-        ]);
-    }
-
-    public function store(StoreMediaRequest $request): JsonResponse
-    {
-        $media = Media::create($request->validated());
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Media berhasil ditambahkan',
-            'data' => new MediaResource($media),
-        ], 201);
-    }
-
-    public function update(UpdateMediaRequest $request, Media $media): JsonResponse
-    {
-        $media->update($request->validated());
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Media berhasil diperbarui',
-            'data' => new MediaResource($media),
-        ]);
-    }
-
-    public function destroy(Media $media): JsonResponse
-    {
-        $media->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Media berhasil dihapus',
+            'data' => new MediaResource($media->load(['pengguna', 'creator'])),
         ]);
     }
 
     /**
-     * Custom action: Add media to a user's collection
-     * POST /api/v1/medias/{media}/add-to-collection/{pengguna}
+     * GET /api/v1/my-collection  (protected: semua role)
      */
-    public function addToCollection(Media $media, \App\Models\Pengguna $pengguna): JsonResponse
+    public function myCollection(): JsonResponse
     {
-        $media->pengguna()->attach($pengguna);
+        $medias = auth('api')->user()->media()->with('creator')->orderBy('judul')->get();
 
         return response()->json([
             'success' => true,
-            'message' => 'Media berhasil ditambahkan ke koleksi pengguna',
+            'data' => MediaResource::collection($medias),
+            'meta' => ['total' => $medias->count()],
+        ]);
+    }
+
+    /**
+     * POST /api/v1/medias/{media}/collection  (protected: semua role)
+     */
+    public function addToCollection(Media $media): JsonResponse
+    {
+        $pengguna = auth('api')->user();
+
+        if ($pengguna->media()->whereKey($media->id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Media sudah ada di koleksi Anda',
+            ], 409);
+        }
+
+        $pengguna->media()->attach($media->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Media berhasil ditambahkan ke koleksi Anda',
             'data' => [
                 'media_id' => $media->id,
                 'pengguna_id' => $pengguna->id,
             ],
-        ]);
+        ], 201);
     }
 
     /**
-     * Custom action: Remove media from a user's collection
-     * DELETE /api/v1/medias/{media}/remove-from-collection/{pengguna}
+     * DELETE /api/v1/medias/{media}/collection  (protected: semua role)
      */
-    public function removeFromCollection(Media $media, \App\Models\Pengguna $pengguna): JsonResponse
+    public function removeFromCollection(Media $media): JsonResponse
     {
-        $media->pengguna()->detach($pengguna);
+        $pengguna = auth('api')->user();
+
+        if (! $pengguna->media()->detach($media->id)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Media tidak ada di koleksi Anda',
+            ], 404);
+        }
 
         return response()->json([
             'success' => true,
-            'message' => 'Media berhasil dihapus dari koleksi pengguna',
+            'message' => 'Media berhasil dihapus dari koleksi Anda',
             'data' => [
                 'media_id' => $media->id,
                 'pengguna_id' => $pengguna->id,
