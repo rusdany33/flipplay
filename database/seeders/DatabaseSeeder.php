@@ -10,21 +10,24 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seed Pengguna
+        // Seed Pengguna (role: creator & user)
         $pengguna1 = Pengguna::create([
             'nama' => 'Andi Subarjo',
             'email' => 'andi@example.com',
-            'password' => bcrypt('password123'),
+            'password' => 'password123',
+            'role' => Pengguna::ROLE_CREATOR,
         ]);
 
         $pengguna2 = Pengguna::create([
             'nama' => 'Budi Santoso',
             'email' => 'budi@example.com',
-            'password' => bcrypt('password456'),
+            'password' => 'password456',
+            'role' => Pengguna::ROLE_USER,
         ]);
 
-        // Seed Media
+        // Seed Media (dibuat oleh creator Andi)
         $media1 = Media::create([
+            'creator_id' => $pengguna1->id,
             'judul' => 'Doraemon: Nobita dan Samudera Galaksi',
             'jenis' => 'anime',
             'genre' => 'fantasy,sci-fi',
@@ -33,6 +36,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $media2 = Media::create([
+            'creator_id' => $pengguna1->id,
             'judul' => 'The Moon',
             'jenis' => 'film',
             'genre' => 'drama,romantis',
@@ -41,6 +45,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $media3 = Media::create([
+            'creator_id' => $pengguna1->id,
             'judul' => 'Interstellar',
             'jenis' => 'film',
             'genre' => 'sci-fi,avengers',

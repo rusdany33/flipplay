@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('media_pengguna', function (Blueprint $table) {
-            $table->foreignId('media_id')->constrained()->onDelete('cascade');
-            $table->foreignId('pengguna_id')->constrained()->onDelete('cascade');
+            $table->foreignId('media_id')->constrained('medias')->onDelete('cascade');
+            $table->foreignId('pengguna_id')->constrained('penggunas')->onDelete('cascade');
             $table->timestamps();
 
             $table->unique(['media_id', 'pengguna_id']); // Mencegah duplikat relasi
