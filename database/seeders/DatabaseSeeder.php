@@ -10,6 +10,12 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->buatDataAwal();
+        $this->call(KontenContohSeeder::class);
+    }
+
+    private function buatDataAwal(): void
+    {
         // Saat deploy, seeder dijalankan setiap kali. Data contoh cukup dibuat sekali.
         if (Pengguna::where('email', 'andi@example.com')->exists()) {
             return;

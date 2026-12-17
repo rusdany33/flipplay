@@ -121,6 +121,7 @@ flipplay/
 │       ├── ui.js            pesan, loading, error per field
 │       └── home.js, login.js, register.js, studio.js
 ├── postman/                 Postman Collection
+├── public/contoh-poster/    poster konten contoh, sumber foto di docs/KREDIT-POSTER.md
 └── routes/api.php           daftar endpoint
 ```
 

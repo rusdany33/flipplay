@@ -12,6 +12,9 @@ class Media extends Model
 
     protected $table = 'medias';
 
+    // Poster contoh ikut di repository, di public/contoh-poster
+    public const FOLDER_POSTER_CONTOH = 'contoh-poster/';
+
     protected $fillable = [
         'creator_id',
         'judul',
@@ -37,10 +40,15 @@ class Media extends Model
     }
 
     /**
-     * URL publik poster (lewat symlink public/storage -> storage/app/public).
+     * URL publik poster. Poster unggahan dibaca lewat symlink
+     * public/storage -> storage/app/public, poster contoh langsung dari public.
      */
     public function getPosterUrlAttribute(): ?string
     {
+        if ($this->poster_path && str_starts_with($this->poster_path, self::FOLDER_POSTER_CONTOH)) {
+            return rtrim(config('app.url'), '/').'/'.$this->poster_path;
+        }
+
         return $this->poster_path ? Storage::disk('public')->url($this->poster_path) : null;
     }
 }
