@@ -129,7 +129,10 @@ Daftar endpoint ada di [docs/API.md](docs/API.md). Untuk mencobanya, import `pos
 
 ## Deployment
 
-Backend di Railway dan frontend di Vercel. Langkahnya ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Frontend (Vercel): https://flipplay-two.vercel.app
+- Backend (Railway): https://flipplay-production.up.railway.app/api/v1/medias
+
+Langkah deployment ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Jika ada masalah
 
