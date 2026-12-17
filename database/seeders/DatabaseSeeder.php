@@ -10,6 +10,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Saat deploy, seeder dijalankan setiap kali. Data contoh cukup dibuat sekali.
+        if (Pengguna::where('email', 'andi@example.com')->exists()) {
+            return;
+        }
+
         // Seed Pengguna (role: creator & user)
         $pengguna1 = Pengguna::create([
             'nama' => 'Andi Subarjo',

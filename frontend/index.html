@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlipPlay</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="brand">FlipPlay</a>
+    <nav aria-label="Menu utama">
+      <a href="index.html">Katalog</a>
+      <a href="studio.html" id="creator-studio-menu" hidden>Creator Studio</a>
+      <span id="guest-menu" class="nav-group" hidden>
+        <a href="login.html">Login</a>
+        <a href="register.html">Daftar</a>
+      </span>
+      <span id="user-menu" class="nav-group" hidden>
+        <span class="user"><span id="user-name"></span> <span id="user-role" class="role"></span></span>
+        <button type="button" id="logout-button" class="button button-header">Logout</button>
+      </span>
+    </nav>
+  </header>
+
+  <main>
+    <div class="page-heading">
+      <h1>Katalog</h1>
+      <form id="filter-form" class="filters" role="search">
+        <label class="visually-hidden" for="search">Cari judul</label>
+        <input type="search" id="search" name="search" placeholder="Cari judul">
+        <label class="visually-hidden" for="jenis">Jenis</label>
+        <select id="jenis" name="jenis">
+          <option value="">Semua jenis</option>
+          <option value="film">Film</option>
+          <option value="series">Series</option>
+          <option value="anime">Anime</option>
+          <option value="dokumentasi">Dokumentasi</option>
+          <option value="lainnya">Lainnya</option>
+        </select>
+        <button type="submit" class="button">Cari</button>
+      </form>
+    </div>
+
+    <p id="status-message" role="status" hidden></p>
+    <div id="media-list" class="media-grid"></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

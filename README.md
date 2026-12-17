@@ -1,58 +1,140 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FlipPlay
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+FlipPlay adalah katalog film, series, anime, dan dokumentasi. Pengunjung bisa melihat katalog, pengguna yang login bisa menyimpan konten ke koleksi, dan creator bisa mengelola kontennya sendiri lewat Creator Studio, termasuk mengunggah poster.
 
-## About Laravel
+Repository ini berisi backend (REST API Laravel) dan frontend (HTML, CSS, dan JavaScript murni di folder `frontend/`).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Teknologi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Backend: Laravel 13, PHP 8.3, MySQL 8
+- Autentikasi: JWT (`tymon/jwt-auth`)
+- Frontend: HTML, CSS, JavaScript tanpa framework
+- Pengujian API: Postman
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalasi
 
-## Learning Laravel
+Yang dibutuhkan: PHP 8.3 atau lebih baru (ekstensi `pdo_mysql`, `openssl`, `fileinfo`, `mbstring`), Composer, dan MySQL.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. Clone repository, lalu masuk ke foldernya.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```bash
+   git clone https://github.com/rusdany33/flipplay.git
+   cd flipplay
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+2. Pasang dependency.
 
-## Agentic Development
+   ```bash
+   composer install
+   ```
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+3. Salin `.env.example` menjadi `.env`, lalu sesuaikan `DB_USERNAME` dan `DB_PASSWORD`.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Buat database kosong bernama `flipplay` di MySQL.
+
+5. Buat kunci aplikasi dan kunci JWT.
+
+   ```bash
+   php artisan key:generate
+   php artisan jwt:secret --force
+   ```
+
+6. Buat tabel beserta data contoh, lalu hubungkan folder penyimpanan file.
+
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+## Menjalankan
+
+Backend dan frontend dijalankan di dua terminal terpisah, keduanya dari folder `flipplay`.
+
+Backend, di http://127.0.0.1:8000:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Frontend, di http://127.0.0.1:5500:
 
-## Contributing
+```bash
+php -S 127.0.0.1:5500 -t frontend
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka http://127.0.0.1:5500 di browser. Frontend juga bisa dijalankan dengan Live Server di VS Code. Buka folder `frontend` sebagai root, supaya Live Server tidak memuat ulang halaman setiap kali ada poster baru tersimpan.
 
-## Code of Conduct
+Untuk mengembalikan data ke kondisi awal (semua data lama terhapus):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate:fresh --seed
+```
 
-## Security Vulnerabilities
+## Akun demo
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Role | Email | Password |
+|---|---|---|
+| creator | andi@example.com | password123 |
+| user | budi@example.com | password456 |
 
-## License
+Akun yang dibuat lewat halaman Daftar selalu mendapat role `user`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Konfigurasi
+
+| Pengaturan | Lokasi | Kegunaan |
+|---|---|---|
+| `LOCAL_API_URL`, `PRODUCTION_API_URL` | `frontend/js/config.js` | Alamat API untuk lokal dan production, dipilih otomatis dari alamat halaman |
+| `CORS_ALLOWED_ORIGINS` | `.env` | Alamat frontend yang boleh memanggil API, dipisahkan koma |
+| `APP_URL` | `.env` | Alamat backend, dipakai untuk menyusun URL poster |
+| `JWT_TTL` | `.env` | Masa berlaku token dalam menit |
+
+Jalankan `php artisan config:clear` jika perubahan `.env` belum terbaca.
+
+## Struktur folder
+
+```
+flipplay/
+├── app/
+│   ├── Http/Controllers/    AuthController, MediaController, Studio/ContentController
+│   ├── Http/Middleware/     RoleMiddleware (pembatasan role)
+│   ├── Http/Requests/       aturan validasi
+│   ├── Http/Resources/      bentuk respons JSON
+│   └── Models/              Pengguna, Media
+├── config/                  auth.php, jwt.php, cors.php
+├── database/                migration dan seeder
+├── docs/                    dokumentasi API dan deployment
+├── frontend/
+│   ├── index.html           katalog
+│   ├── login.html
+│   ├── register.html
+│   ├── studio.html          Creator Studio
+│   ├── css/style.css
+│   └── js/
+│       ├── config.js        alamat API
+│       ├── api.js           request, apiFetch, penanganan 401
+│       ├── auth.js          sesi, menu sesuai role, route guard, logout
+│       ├── ui.js            pesan, loading, error per field
+│       └── home.js, login.js, register.js, studio.js
+├── postman/                 Postman Collection
+└── routes/api.php           daftar endpoint
+```
+
+## Dokumentasi API
+
+Daftar endpoint ada di [docs/API.md](docs/API.md). Untuk mencobanya, import `postman/FlipPlay-Modul5.postman_collection.json` ke Postman, lalu jalankan foldernya berurutan. Token tersimpan otomatis setelah request Login.
+
+## Deployment
+
+Backend di Railway dan frontend di Vercel. Langkahnya ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Jika ada masalah
+
+| Gejala | Penyebab yang perlu dicek |
+|---|---|
+| "Tidak bisa terhubung ke server" | Backend belum berjalan, atau alamat frontend belum ada di `CORS_ALLOWED_ORIGINS` |
+| `could not find driver` | Ekstensi `pdo_mysql` belum aktif di PHP yang dipakai |
+| Poster tidak tampil | `php artisan storage:link` belum dijalankan, atau `APP_URL` tidak sama dengan alamat backend |

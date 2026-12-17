@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | FlipPlay</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="brand">FlipPlay</a>
+    <nav aria-label="Menu utama">
+      <a href="index.html">Katalog</a>
+      <a href="studio.html" id="creator-studio-menu" hidden>Creator Studio</a>
+      <span id="guest-menu" class="nav-group" hidden>
+        <a href="login.html">Login</a>
+        <a href="register.html">Daftar</a>
+      </span>
+      <span id="user-menu" class="nav-group" hidden>
+        <span class="user"><span id="user-name"></span> <span id="user-role" class="role"></span></span>
+        <button type="button" id="logout-button" class="button button-header">Logout</button>
+      </span>
+    </nav>
+  </header>
+
+  <main class="narrow">
+    <h1>Login</h1>
+    <p id="login-message" role="status" hidden></p>
+
+    <form id="login-form" class="panel" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email">
+        <p class="field-error" id="error-email"></p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password">
+        <p class="field-error" id="error-password"></p>
+      </div>
+      <button type="submit" class="button">Login</button>
+    </form>
+    <p>Belum punya akun? <a href="register.html">Daftar</a></p>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

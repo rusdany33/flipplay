@@ -30,7 +30,8 @@ class MediaController extends Controller
             $query->where('jenis', $request->input('jenis'));
         }
 
-        $medias = $query->orderBy('judul')->get();
+        // Konten terbaru di urutan teratas
+        $medias = $query->latest('id')->get();
 
         return response()->json([
             'success' => true,

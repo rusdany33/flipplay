@@ -4,9 +4,10 @@
 |--------------------------------------------------------------------------
 | CORS FlipPlay API
 |--------------------------------------------------------------------------
-| Dibutuhkan bila frontend (mis. React/Vue di http://localhost:5173) berada
+| Dibutuhkan karena frontend (folder frontend/, http://127.0.0.1:5500) berada
 | di origin berbeda dengan API Laravel (http://127.0.0.1:8000).
 | Daftar origin diatur lewat CORS_ALLOWED_ORIGINS di .env (pisahkan koma).
+| Di production, isi dengan alamat frontend yang sudah di-deploy.
 | Autentikasi memakai Bearer token (bukan cookie), jadi supports_credentials
 | cukup false.
 */
@@ -17,9 +18,9 @@ return [
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => array_filter(array_map('trim', explode(',', env(
+    'allowed_origins' => array_filter(array_map(fn ($origin) => rtrim(trim($origin), '/'), explode(',', env(
         'CORS_ALLOWED_ORIGINS',
-        'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000'
+        'http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173,http://127.0.0.1:5173'
     )))),
 
     'allowed_origins_patterns' => [],
