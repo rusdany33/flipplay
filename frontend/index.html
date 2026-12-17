@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
   <title>FlipPlay</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..600&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a href="#main" class="skip-link">Langsung ke isi</a>
+
   <header class="site-header">
     <a href="index.html" class="brand">FlipPlay</a>
     <nav aria-label="Menu utama">
-      <a href="index.html">Katalog</a>
+      <a href="index.html" aria-current="page">Katalog</a>
       <a href="studio.html" id="creator-studio-menu" hidden>Creator Studio</a>
       <span id="guest-menu" class="nav-group" hidden>
         <a href="login.html">Login</a>
@@ -19,29 +25,29 @@
       </span>
       <span id="user-menu" class="nav-group" hidden>
         <span class="user"><span id="user-name"></span> <span id="user-role" class="role"></span></span>
-        <button type="button" id="logout-button" class="button button-header">Logout</button>
+        <button type="button" id="logout-button" class="button button-secondary">Logout</button>
       </span>
     </nav>
   </header>
 
-  <main>
-    <div class="page-heading">
+  <main id="main" tabindex="-1">
+    <form id="filter-form" class="filters" role="search">
       <h1>Katalog</h1>
-      <form id="filter-form" class="filters" role="search">
+      <div class="search">
         <label class="visually-hidden" for="search">Cari judul</label>
         <input type="search" id="search" name="search" placeholder="Cari judul">
-        <label class="visually-hidden" for="jenis">Jenis</label>
-        <select id="jenis" name="jenis">
-          <option value="">Semua jenis</option>
-          <option value="film">Film</option>
-          <option value="series">Series</option>
-          <option value="anime">Anime</option>
-          <option value="dokumentasi">Dokumentasi</option>
-          <option value="lainnya">Lainnya</option>
-        </select>
-        <button type="submit" class="button">Cari</button>
-      </form>
-    </div>
+        <button type="submit" class="button button-secondary">Cari</button>
+      </div>
+      <fieldset class="kinds">
+        <legend class="visually-hidden">Jenis konten</legend>
+        <label><input type="radio" name="jenis" value="" checked><span>Semua</span></label>
+        <label><input type="radio" name="jenis" value="film"><span class="poster-film">Film</span></label>
+        <label><input type="radio" name="jenis" value="series"><span class="poster-series">Series</span></label>
+        <label><input type="radio" name="jenis" value="anime"><span class="poster-anime">Anime</span></label>
+        <label><input type="radio" name="jenis" value="dokumentasi"><span class="poster-dokumentasi">Dokumentasi</span></label>
+        <label><input type="radio" name="jenis" value="lainnya"><span class="poster-lainnya">Lainnya</span></label>
+      </fieldset>
+    </form>
 
     <p id="status-message" role="status" hidden></p>
     <div id="media-list" class="media-grid"></div>

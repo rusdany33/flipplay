@@ -63,24 +63,55 @@ function clearFieldErrors(form) {
   });
 }
 
-// Poster dari poster_url API. Konten tanpa poster memakai judul sebagai gambar.
+// Kotak kaset: punggung berisi jenis, depannya poster dari poster_url API.
+// Konten tanpa poster memakai judulnya sebagai sampul.
 function createPoster(media) {
-  const poster = createElement('div', { className: `poster poster-${media.jenis}` });
+  const cover = createElement('div', { className: 'cover' });
 
   if (media.poster_url) {
-    poster.append(createElement('img', {
+    cover.append(createElement('img', {
       src: media.poster_url,
       alt: `Poster ${media.judul}`,
       loading: 'lazy',
     }));
   } else {
-    poster.setAttribute('aria-hidden', 'true');
-    poster.append(createElement('span', { text: media.judul }));
+    cover.setAttribute('aria-hidden', 'true');
+    cover.style.setProperty('--title-size', getTitleSize(media.judul));
+    cover.append(createElement('span', { text: media.judul }));
   }
 
-  return poster;
+  return createElement('div', { className: `poster poster-${media.jenis}` },
+    createElement('span', { className: 'spine', text: media.jenis }),
+    cover,
+  );
+}
+
+// Ukuran judul sampul dalam persen lebar sampul: sebesar mungkin selama
+// kata terpanjang muat satu baris dan seluruh judul muat di sampul.
+function getTitleSize(title) {
+  const longestWord = Math.max(...title.split(/\s+/).map((word) => word.length));
+  return Math.min(36, 210 / Math.min(longestWord, 16), 125 / Math.sqrt(title.length));
 }
 
 function createSkeletons(count) {
   return Array.from({ length: count }, () => createElement('div', { className: 'skeleton' }));
 }
+
+// Error di bawah field hilang begitu isinya diperbaiki
+document.addEventListener('input', ({ target }) => {
+  if (!target.hasAttribute('aria-invalid')) return;
+  target.removeAttribute('aria-invalid');
+  target.form.querySelector(`#error-${target.name}`).textContent = '';
+});
+
+// Tombol Tampilkan/Sembunyikan pada field password
+document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.togglePassword);
+    const visible = input.type === 'password';
+
+    input.type = visible ? 'text' : 'password';
+    button.textContent = visible ? 'Sembunyikan' : 'Tampilkan';
+    button.setAttribute('aria-pressed', visible);
+  });
+});

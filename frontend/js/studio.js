@@ -7,28 +7,33 @@ const formMessage = document.querySelector('#form-message');
 const listMessage = document.querySelector('#list-message');
 const posterPreview = document.querySelector('#poster-preview');
 const cancelEditButton = document.querySelector('#cancel-edit');
+const deleteDialog = document.querySelector('#delete-dialog');
 
 // null = menambah konten baru, berisi id = mengubah konten itu
 let editingId = null;
 
 // GET /v1/studio/contents: hanya konten milik creator yang login
 async function getContents() {
-  showMessage(listMessage, 'Memuat konten...');
+  showMessage(listMessage, 'Memuat konten...', 'plain');
+  if (!contentList.children.length) contentList.replaceChildren(...createSkeletons(3));
 
   try {
     const { data } = await apiFetch('/v1/studio/contents');
     contentList.replaceChildren(...data.map(createContentRow));
-    showMessage(listMessage, data.length ? '' : 'Belum ada konten. Tambahkan lewat form.');
+    showMessage(listMessage, data.length ? `${data.length} konten` : 'Belum ada konten. Isi form untuk menambahkan yang pertama.', data.length ? 'plain' : 'info');
   } catch (error) {
+    contentList.replaceChildren();
     showMessage(listMessage, `Gagal memuat konten. ${describeError(error)}`, 'error');
   }
 }
 
 function createContentRow(media) {
-  const editButton = createElement('button', { type: 'button', className: 'button button-secondary', text: 'Ubah' });
+  const editButton = createElement('button', { type: 'button', className: 'button button-text', text: 'Ubah' });
+  editButton.setAttribute('aria-label', `Ubah ${media.judul}`);
   editButton.addEventListener('click', () => startEdit(media));
 
-  const deleteButton = createElement('button', { type: 'button', className: 'button button-danger', text: 'Hapus' });
+  const deleteButton = createElement('button', { type: 'button', className: 'button button-text button-delete', text: 'Hapus' });
+  deleteButton.setAttribute('aria-label', `Hapus ${media.judul}`);
   deleteButton.addEventListener('click', () => deleteContent(media, deleteButton));
 
   const info = createElement('div', { className: 'content-info' },
@@ -125,9 +130,20 @@ function showPreview(url) {
   else posterPreview.removeAttribute('src');
 }
 
+// Dialog bawaan browser: fokus terkunci di dalam, Esc berarti batal
+function confirmDelete(media) {
+  document.querySelector('#delete-title').textContent = `Hapus "${media.judul}"?`;
+  deleteDialog.returnValue = 'cancel';
+  deleteDialog.showModal();
+
+  return new Promise((resolve) => {
+    deleteDialog.addEventListener('close', () => resolve(deleteDialog.returnValue === 'delete'), { once: true });
+  });
+}
+
 // DELETE /v1/studio/contents/{id}
 async function deleteContent(media, button) {
-  if (!confirm(`Hapus "${media.judul}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+  if (!(await confirmDelete(media))) return;
 
   setLoading(button, true, 'Menghapus...');
 

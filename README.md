@@ -113,6 +113,7 @@ flipplay/
 │   ├── register.html
 │   ├── studio.html          Creator Studio
 │   ├── css/style.css
+│   ├── img/favicon.svg
 │   └── js/
 │       ├── config.js        alamat API
 │       ├── api.js           request, apiFetch, penanganan 401
