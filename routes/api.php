@@ -1,21 +1,47 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\Studio\ContentController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
-    // Daftar media
-    Route::get('/medias', [MediaController::class, 'index']);
+/*
+|--------------------------------------------------------------------------
+| AUTH
+|--------------------------------------------------------------------------
+*/
+// Public route
+Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/login', [AuthController::class, 'login']);
 
-    // Detail media (dengan_related pengguna)
+// Protected route (wajib Bearer token JWT)
+Route::middleware('auth:api')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
+    Route::post('/auth/refresh', [AuthController::class, 'refresh']);
+});
+
+/*
+|--------------------------------------------------------------------------
+| FLIPPLAY v1
+|--------------------------------------------------------------------------
+*/
+Route::prefix('v1')->group(function () {
+    // ---------- Public route: katalog bisa dilihat siapa saja ----------
+    Route::get('/medias', [MediaController::class, 'index']);
     Route::get('/medias/{media}', [MediaController::class, 'show']);
 
-    // CRUD media
-    Route::post('/medias', [MediaController::class, 'store']);
-    Route::put('/medias/{media}', [MediaController::class, 'update']);
-    Route::delete('/medias/{media}', [MediaController::class, 'destroy']);
+    // ---------- Protected route: semua pengguna yang sudah login ----------
+    Route::middleware('auth:api')->group(function () {
+        Route::get('/my-collection', [MediaController::class, 'myCollection']);
+        Route::post('/medias/{media}/collection', [MediaController::class, 'addToCollection']);
+        Route::delete('/medias/{media}/collection', [MediaController::class, 'removeFromCollection']);
 
-    // Custom actions untuk manajemen koleksi
-    Route::post('/medias/{media}/add-to-collection/{pengguna}', [MediaController::class, 'addToCollection']);
-    Route::delete('/medias/{media}/remove-from-collection/{pengguna}', [MediaController::class, 'removeFromCollection']);
+        // ---------- Protected + role: Creator Studio (khusus role creator) ----------
+        Route::middleware('role:creator')->prefix('studio')->group(function () {
+            Route::apiResource('contents', ContentController::class)
+                ->parameters(['contents' => 'media']);
+        });
+    });
 });
