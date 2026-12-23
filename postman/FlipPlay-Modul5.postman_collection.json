@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "FlipPlay API - Modul 5 (JWT, Role, Creator Studio, Upload)",
-    "description": "Pengujian Modul 5. Jalankan berurutan dari atas.\n\nToken: request Login otomatis menyimpan JWT ke variabel {{token}} (dipakai oleh Authorization collection = Bearer Token, request lain memakai 'Inherit auth from parent').\n\nUpload: pada request ber-poster, pilih file gambar di kolom 'poster' (tab Body > form-data).",
+    "name": "FlipPlay API (JWT, Role, Creator Studio, Upload)",
+    "description": "Pengujian seluruh endpoint FlipPlay. Jalankan berurutan dari atas.\n\nToken: request Login menyimpan JWT ke variabel {{token}}, dipakai request lain lewat 'Inherit auth from parent'.\n\nData unik: email dan judul konten dibuat otomatis di request 'Register user', jadi collection bisa dijalankan berulang kali.\n\nFile upload: request ber-poster memakai file di folder 'berkas-uji'. Jika Postman tidak menemukannya, pilih ulang filenya di tab Body (kolom poster), atau atur Working directory Postman ke folder 'postman'.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -70,7 +70,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Citra Lestari\",\n  \"email\": \"citra@example.com\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
+              "raw": "{\n  \"nama\": \"Citra Lestari\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -85,6 +85,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Dijalankan di awal: email dan judul dibuat baru setiap kali, jadi collection bisa diulang.",
+                  "const id = Date.now();",
+                  "pm.collectionVariables.set('user_email', `user${id}@example.com`);",
+                  "pm.collectionVariables.set('creator_email', `creator${id}@example.com`);",
+                  "pm.collectionVariables.set('judul_uji', `Konten Uji ${id}`);"
                 ]
               }
             }
@@ -120,7 +133,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Dewi Kreator\",\n  \"email\": \"dewi@example.com\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\",\n  \"role\": \"creator\"\n}",
+              "raw": "{\n  \"nama\": \"Dewi Kreator\",\n  \"email\": \"{{creator_email}}\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\",\n  \"role\": \"creator\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -170,7 +183,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama\": \"Citra\",\n  \"email\": \"citra@example.com\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
+              "raw": "{\n  \"nama\": \"Citra\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"rahasia123\",\n  \"password_confirmation\": \"rahasia123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -220,7 +233,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"citra@example.com\",\n  \"password\": \"salah\"\n}",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"salah\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1051,7 +1064,7 @@
               "formdata": [
                 {
                   "key": "judul",
-                  "value": "Laskar Pelangi",
+                  "value": "{{judul_uji}}",
                   "type": "text"
                 },
                 {
@@ -1077,7 +1090,7 @@
                 {
                   "key": "poster",
                   "type": "file",
-                  "src": ""
+                  "src": "berkas-uji/poster-uji.png"
                 }
               ]
             }
@@ -1089,8 +1102,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('content_id', pm.response.json().data.id);",
-                  "pm.test('poster_url ada', () => pm.expect(pm.response.json().data.poster_url).to.be.a('string'));"
+                  "const konten = pm.response.json().data;",
+                  "pm.collectionVariables.set('content_id', konten.id);",
+                  "pm.test('poster_url ada', () => pm.expect(konten.poster_url).to.be.a('string'));"
                 ]
               }
             }
@@ -1123,7 +1137,7 @@
               "formdata": [
                 {
                   "key": "judul",
-                  "value": "Tes Tipe File",
+                  "value": "{{judul_uji}} tipe",
                   "type": "text"
                 },
                 {
@@ -1134,7 +1148,7 @@
                 {
                   "key": "poster",
                   "type": "file",
-                  "src": ""
+                  "src": "berkas-uji/bukan-gambar.txt"
                 }
               ]
             }
@@ -1145,7 +1159,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 422', () => pm.response.to.have.status(422));"
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('errornya ada di field poster', () => pm.expect(pm.response.json().errors).to.have.property('poster'));"
                 ]
               }
             }
@@ -1178,7 +1193,7 @@
               "formdata": [
                 {
                   "key": "judul",
-                  "value": "Tes Ukuran File",
+                  "value": "{{judul_uji}} besar",
                   "type": "text"
                 },
                 {
@@ -1189,7 +1204,7 @@
                 {
                   "key": "poster",
                   "type": "file",
-                  "src": ""
+                  "src": "berkas-uji/gambar-lebih-2mb.png"
                 }
               ]
             }
@@ -1200,7 +1215,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 422', () => pm.response.to.have.status(422));"
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('errornya ada di field poster', () => pm.expect(pm.response.json().errors).to.have.property('poster'));"
                 ]
               }
             }
@@ -1281,7 +1297,7 @@
                 {
                   "key": "poster",
                   "type": "file",
-                  "src": ""
+                  "src": "berkas-uji/poster-uji.png"
                 }
               ]
             }
@@ -1292,7 +1308,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('poster_url berisi file baru', () => pm.expect(pm.response.json().data.poster_url).to.include('/storage/posters/'));"
                 ]
               }
             }

@@ -150,6 +150,7 @@ async function deleteContent(media, button) {
   try {
     await apiFetch(`/v1/studio/contents/${media.id}`, { method: 'DELETE' });
     if (editingId === media.id) resetForm();
+    showMessage(formMessage, `"${media.judul}" berhasil dihapus.`, 'success');
     getContents();
   } catch (error) {
     showMessage(listMessage, `Gagal menghapus. ${describeError(error)}`, 'error');
