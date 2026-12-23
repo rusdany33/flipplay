@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListMediaRequest;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +17,7 @@ class MediaController extends Controller
     /**
      * GET /api/v1/medias  (public)
      */
-    public function index(Request $request): JsonResponse
+    public function index(ListMediaRequest $request): JsonResponse
     {
         $query = Media::query()->with('creator');
 
@@ -49,7 +50,7 @@ class MediaController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data' => new MediaResource($media->load(['pengguna', 'creator'])),
+            'data' => new MediaResource($media->load('creator')->loadCount('pengguna')),
         ]);
     }
 

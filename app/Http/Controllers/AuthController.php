@@ -21,7 +21,8 @@ class AuthController extends Controller
             'nama' => $data['nama'],
             'email' => $data['email'],
             'password' => $data['password'], // otomatis di-hash oleh cast 'hashed' di model
-            'role' => $data['role'] ?? Pengguna::ROLE_USER,
+            // Role tidak diambil dari request: akun baru selalu user.
+            'role' => Pengguna::ROLE_USER,
         ]);
 
         return response()->json([

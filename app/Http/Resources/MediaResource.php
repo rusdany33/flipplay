@@ -24,9 +24,8 @@ class MediaResource extends JsonResource
             ] : null),
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
             'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
-            'pengguna' => $this->whenLoaded('pengguna', function () {
-                return PenggunaResource::collection($this->pengguna);
-            }),
+            // Hanya jumlahnya. Identitas pengguna yang menyimpan tidak ditampilkan.
+            'total_tersimpan' => $this->whenCounted('pengguna'),
         ];
     }
 }

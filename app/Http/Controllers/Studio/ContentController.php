@@ -63,7 +63,7 @@ class ContentController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => new MediaResource($media->load(['creator', 'pengguna'])),
+            'data' => new MediaResource($media->load('creator')->loadCount('pengguna')),
         ]);
     }
 

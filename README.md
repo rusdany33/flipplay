@@ -97,6 +97,9 @@ Akun yang dibuat lewat halaman Daftar selalu mendapat role `user`.
 Hal lain yang perlu diketahui:
 
 - Pengguna dengan role `user` tidak melihat menu Creator Studio. Jika membuka alamatnya langsung, ia dialihkan ke halaman Login dengan pesan penjelasan.
+- Pengguna yang sudah login tidak bisa membuka halaman Login dan Daftar. Ia dialihkan ke katalog.
+- Login dibatasi 5 percobaan per menit untuk satu email dan IP, supaya password tidak bisa ditebak berulang kali. Percobaan berikutnya dijawab 429 sampai waktunya lewat.
+- Detail konten tidak menampilkan identitas pengguna yang menyimpannya, hanya jumlahnya (`total_tersimpan`).
 - Jika token kedaluwarsa atau tidak valid, pengguna dikembalikan ke halaman Login dengan pesan sesi berakhir.
 - Setiap proses kirim atau ambil data menampilkan keadaan memuat, dan tombolnya dinonaktifkan selama request berjalan. Kesalahan validasi tampil di bawah field yang bersangkutan.
 

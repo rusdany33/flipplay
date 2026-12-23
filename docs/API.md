@@ -54,7 +54,8 @@ Creator hanya bisa melihat, mengubah, dan menghapus konten miliknya sendiri.
 | `email` | wajib, format email, belum terdaftar |
 | `password` | wajib, minimal 8 karakter |
 | `password_confirmation` | wajib, sama dengan `password` |
-| `role` | opsional, `user` (bawaan) atau `creator` |
+
+Role tidak bisa dipilih saat daftar. Akun baru selalu `user`, dan field `role` yang dikirim diabaikan.
 
 ### `POST /auth/login` (JSON)
 
@@ -138,3 +139,4 @@ Validasi gagal (422):
 | 404 | Data atau endpoint tidak ditemukan |
 | 409 | Konten sudah ada di koleksi |
 | 422 | Validasi gagal |
+| 429 | Terlalu banyak percobaan. Login dibatasi 5 kali per menit per email dan IP, daftar 10 kali per menit per IP. Lihat header `Retry-After` |

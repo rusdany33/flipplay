@@ -1,3 +1,5 @@
+redirectIfLoggedIn();
+
 const registerForm = document.querySelector('#register-form');
 const registerMessage = document.querySelector('#register-message');
 

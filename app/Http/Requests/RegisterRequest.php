@@ -17,7 +17,6 @@ class RegisterRequest extends FormRequest
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:penggunas,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['nullable', 'string', 'in:user,creator'],
         ];
     }
 
@@ -32,7 +31,6 @@ class RegisterRequest extends FormRequest
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sama.',
-            'role.in' => 'Role harus user atau creator.',
         ];
     }
 }

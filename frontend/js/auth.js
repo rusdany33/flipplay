@@ -17,6 +17,12 @@ function isLoggedIn() {
   return Boolean(localStorage.getItem('token'));
 }
 
+// Halaman Login dan Daftar hanya untuk tamu.
+// Pengguna yang sudah login dikembalikan ke katalog.
+function redirectIfLoggedIn() {
+  if (isLoggedIn()) window.location.replace('index.html');
+}
+
 // =====================================================================
 // Menu sesuai role. Ini hanya tampilan, pengamanan sebenarnya ada di
 // middleware auth:api dan role:creator di backend.

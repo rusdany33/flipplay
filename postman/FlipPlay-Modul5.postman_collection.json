@@ -104,7 +104,7 @@
           ]
         },
         {
-          "name": "Register creator (201)",
+          "name": "Register dengan role=creator tetap jadi user (201)",
           "request": {
             "method": "POST",
             "header": [
@@ -147,7 +147,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 201', () => pm.response.to.have.status(201));"
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "// Role tidak boleh dipilih sendiri saat daftar: akun baru selalu user.",
+                  "pm.test('role tetap user walau minta creator', () => pm.expect(pm.response.json().data.role).to.eql('user'));"
                 ]
               }
             }
@@ -252,6 +254,65 @@
               }
             }
           ]
+        },
+        {
+          "name": "Login salah berulang -> dibatasi (429)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Kirim 5 percobaan salah supaya request ini menjadi yang ke-6.",
+                  "const kirim = (n) => n === 0 ? Promise.resolve() : new Promise((ok) => pm.sendRequest({",
+                  "  url: pm.collectionVariables.get('base_url') + '/auth/login', method: 'POST',",
+                  "  header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ email: 'pembatasan@example.com', password: 'salah' }) }",
+                  "}, () => ok())).then(() => kirim(n - 1));",
+                  "kirim(5);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 429', () => pm.response.to.have.status(429));",
+                  "pm.test('ada pesan Indonesia', () => pm.expect(pm.response.json().message).to.include('Terlalu banyak percobaan'));",
+                  "pm.test('ada header Retry-After', () => pm.expect(pm.response.headers.has('Retry-After')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pembatasan@example.com\",\n  \"password\": \"salah\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Percobaan ke-6 dalam semenit untuk email dan IP yang sama ditolak 429. Pre-request mengirim 5 percobaan dulu."
+          }
         },
         {
           "name": "GET /me tanpa token (401)",
@@ -525,7 +586,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('identitas pengguna tidak ikut tampil', () => pm.expect(pm.response.json().data).to.not.have.property('pengguna'));"
                 ]
               }
             }
