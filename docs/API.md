@@ -31,6 +31,13 @@ Token didapat dari `POST /auth/login` dan berlaku 60 menit.
 | GET | `/v1/my-collection` | Ya | user, creator | Koleksi milik pengguna yang login |
 | POST | `/v1/medias/{id}/collection` | Ya | user, creator | Menambahkan konten ke koleksi |
 | DELETE | `/v1/medias/{id}/collection` | Ya | user, creator | Menghapus konten dari koleksi |
+| GET | `/v1/my-ratings` | Ya | user, creator | Semua rating milik pengguna yang login |
+| GET | `/v1/medias/{id}/rating` | Ya | user, creator | Rating milik sendiri untuk satu konten (404 jika belum ada) |
+| POST | `/v1/medias/{id}/rating` | Ya | user, creator | Memberi rating (409 jika sudah pernah) |
+| PUT | `/v1/medias/{id}/rating` | Ya | user, creator | Mengubah rating milik sendiri |
+| DELETE | `/v1/medias/{id}/rating` | Ya | user, creator | Menghapus rating milik sendiri |
+
+Body `POST` dan `PUT` rating: `{ "nilai": 4 }`. Nilai wajib bilangan bulat 1 (Sangat buruk), 2 (Buruk), 3 (Cukup), 4 (Baik), atau 5 (Sangat baik). Selain itu dijawab 422.
 
 ### Creator Studio
 

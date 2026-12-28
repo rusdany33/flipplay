@@ -90,7 +90,8 @@ Akun yang dibuat lewat halaman Daftar selalu mendapat role `user`.
 | Katalog konten | Semua pengunjung | Buka halaman utama. Konten terbaru tampil paling atas. Ketik judul lalu klik **Cari**, atau pilih jenis (Film, Series, Anime, Dokumentasi, Lainnya) untuk menyaring. |
 | Daftar akun | Pengunjung | Klik **Daftar**, isi nama, email, dan password minimal 8 karakter. Akun baru selalu berperan `user`. |
 | Login dan logout | Pengguna terdaftar | Klik **Login**, isi email dan password. Token JWT disimpan di browser dan dilampirkan otomatis pada tiap request. Klik **Keluar** untuk logout, dan token langsung tidak berlaku lagi di server. |
-| Simpan ke koleksi | `user` dan `creator` yang sudah login | Klik **Simpan** pada sebuah konten. Tombolnya berubah menjadi **Tersimpan**, dan klik lagi untuk menghapusnya dari koleksi. |
+| Simpan ke koleksi | `user` dan `creator` yang sudah login | Klik **Simpan ke koleksi** pada sebuah konten. Tombolnya berubah menjadi **Tersimpan**, dan klik lagi untuk menghapusnya dari koleksi. |
+| Rating media (challenge UAP) | `user` dan `creator` yang sudah login | Pilih nilai 1 sampai 5 pada **Rating kamu** di kartu konten, dan nilainya langsung tersimpan. Pilih nilai lain untuk mengubah, atau klik **Hapus**. Centang **Sudah saya rating** untuk melihat hanya konten yang pernah diberi rating. |
 | Creator Studio | Hanya `creator` | Klik **Creator Studio**. Isi form untuk menambah konten, klik **Ubah** pada daftar untuk mengedit, dan **Hapus** untuk menghapus (ada dialog konfirmasi). Creator hanya bisa mengelola konten miliknya sendiri. |
 | Unggah poster | Hanya `creator` | Pada form Creator Studio, pilih gambar di kolom **Poster** (JPG, PNG, atau WEBP, maksimal 2 MB). Setelah disimpan, klik **Buka file poster** untuk membuka gambar lewat URL publiknya. |
 
@@ -102,6 +103,18 @@ Hal lain yang perlu diketahui:
 - Detail konten tidak menampilkan identitas pengguna yang menyimpannya, hanya jumlahnya (`total_tersimpan`).
 - Jika token kedaluwarsa atau tidak valid, pengguna dikembalikan ke halaman Login dengan pesan sesi berakhir.
 - Setiap proses kirim atau ambil data menampilkan keadaan memuat, dan tombolnya dinonaktifkan selama request berjalan. Kesalahan validasi tampil di bawah field yang bersangkutan.
+
+## Fitur baru UAP: Media Rating Management
+
+Pengguna yang sudah login bisa memberi, melihat, mengubah, dan menghapus rating miliknya pada setiap konten di katalog.
+
+- Nilai rating berupa bilangan bulat: 1 (Sangat buruk), 2 (Buruk), 3 (Cukup), 4 (Baik), 5 (Sangat baik). Nilai lain ditolak dengan status 422.
+- Satu pengguna hanya punya satu rating untuk satu konten. Penambahan kedua ditolak dengan status 409.
+- Identitas pengguna diambil dari token JWT, jadi rating milik orang lain tidak bisa dilihat, diubah, atau dihapus.
+- Data disimpan di tabel `ratings`, yang berelasi ke tabel `penggunas` dan `medias`.
+- Pengujiannya ada di folder **6. Challenge UAP: Rating media** pada Postman Collection.
+
+Bagian yang belum selesai: tidak ada. Rata-rata, statistik, dan peringkat rating memang tidak dibuat karena tidak diminta pada soal.
 
 ## Konfigurasi
 

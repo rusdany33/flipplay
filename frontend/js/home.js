@@ -5,7 +5,7 @@ const filterForm = document.querySelector('#filter-form');
 let collectionIds = new Set();
 let latestRequest = 0;
 
-// GET /v1/medias (public). Koleksi hanya diambil jika sudah login.
+// GET /v1/medias (public). Koleksi dan rating hanya diambil jika sudah login.
 async function getMedias() {
   const filters = new URLSearchParams(new FormData(filterForm));
   const isFiltered = [...filters.values()].some(Boolean);
@@ -19,13 +19,17 @@ async function getMedias() {
     const [medias, collection] = await Promise.all([
       apiFetch(`/v1/medias?${filters}`),
       isLoggedIn() ? apiFetch('/v1/my-collection') : { data: [] },
+      isLoggedIn() ? loadMyRatings() : null,
     ]);
 
     // Filter sudah diganti lagi sebelum respons ini tiba
     if (requestNumber !== latestRequest) return;
 
     collectionIds = new Set(collection.data.map((media) => media.id));
-    renderMedias(medias.data, isFiltered);
+    const shownMedias = filters.has('rating_saya')
+      ? medias.data.filter((media) => myRatings.has(media.id))
+      : medias.data;
+    renderMedias(shownMedias, isFiltered);
   } catch (error) {
     if (requestNumber !== latestRequest) return;
 
@@ -78,9 +82,9 @@ function createMediaCard(media, isLead) {
     info.append(createElement('p', { className: 'media-creator', text: `Oleh ${media.creator.nama}` }));
   }
   if (isLoggedIn()) {
-    info.append(createCollectionButton(media));
+    info.append(createRatingControl(media), createCollectionButton(media));
   } else if (isLead) {
-    info.append(createElement('a', { className: 'button button-secondary', href: 'login.html', text: 'Login untuk menyimpan' }));
+    info.append(createElement('a', { className: 'button button-secondary', href: 'login.html', text: 'Login untuk menyimpan dan memberi rating' }));
   }
 
   return createElement('article', { className: isLead ? 'media-card media-card-lead' : 'media-card' }, createPoster(media), info);
@@ -91,7 +95,7 @@ function createCollectionButton(media) {
 
   const render = () => {
     const saved = collectionIds.has(media.id);
-    button.textContent = saved ? 'Tersimpan' : 'Simpan';
+    button.textContent = saved ? 'Tersimpan' : 'Simpan ke koleksi';
     button.setAttribute('aria-label', saved ? `Hapus ${media.judul} dari koleksi` : `Simpan ${media.judul} ke koleksi`);
     button.className = saved ? 'button button-saved' : 'button button-secondary';
   };
@@ -123,7 +127,8 @@ filterForm.addEventListener('submit', (event) => {
   getMedias();
 });
 filterForm.addEventListener('change', (event) => {
-  if (event.target.name === 'jenis') getMedias();
+  if (['jenis', 'rating_saya'].includes(event.target.name)) getMedias();
 });
 
+document.querySelector('#my-rating-filter').hidden = !isLoggedIn();
 getMedias();

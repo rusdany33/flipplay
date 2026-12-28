@@ -34,6 +34,10 @@
     {
       "key": "content_id",
       "value": ""
+    },
+    {
+      "key": "rating_media_id",
+      "value": "2"
     }
   ],
   "item": [
@@ -265,7 +269,7 @@
                 "exec": [
                   "// Kirim 5 percobaan salah supaya request ini menjadi yang ke-6.",
                   "const kirim = (n) => n === 0 ? Promise.resolve() : new Promise((ok) => pm.sendRequest({",
-                  "  url: pm.collectionVariables.get('base_url') + '/auth/login', method: 'POST',",
+                  "  url: pm.variables.get('base_url') + '/auth/login', method: 'POST',",
                   "  header: { 'Accept': 'application/json', 'Content-Type': 'application/json' },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ email: 'pembatasan@example.com', password: 'salah' }) }",
                   "}, () => ok())).then(() => kirim(n - 1));",
@@ -1501,7 +1505,899 @@
       ]
     },
     {
-      "name": "6. Logout",
+      "name": "6. Challenge UAP: Rating media",
+      "item": [
+        {
+          "name": "Login sebagai USER (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"budi@example.com\", \"password\": \"password456\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('user_token', pm.response.json().data.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rating tanpa token (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 4}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Beri rating 4 (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 4}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Hapus rating lama lebih dulu supaya request ini bisa dijalankan berulang kali.",
+                  "pm.sendRequest({",
+                  "  url: `${pm.variables.get('base_url')}/v1/medias/${pm.variables.get('rating_media_id')}/rating`,",
+                  "  method: 'DELETE',",
+                  "  header: { Accept: 'application/json', Authorization: `Bearer ${pm.variables.get('user_token')}` },",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('nilai 4 = Baik', () => pm.expect(pm.response.json().data).to.include({ nilai: 4, label: 'Baik' }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Beri rating lagi -> duplikat (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nilai 6 di luar 1-5 (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 6}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error pada field nilai', () => pm.expect(pm.response.json().errors).to.have.property('nilai'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nilai 0 di luar 1-5 (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 0}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error pada field nilai', () => pm.expect(pm.response.json().errors).to.have.property('nilai'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nilai 3.5 bukan bilangan bulat (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 3.5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error pada field nilai', () => pm.expect(pm.response.json().errors).to.have.property('nilai'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nilai kosong (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error pada field nilai', () => pm.expect(pm.response.json().errors).to.have.property('nilai'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat rating saya untuk satu media (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nilai 4 = Baik', () => pm.expect(pm.response.json().data).to.include({ nilai: 4, label: 'Baik' }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat semua rating saya (200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/my-ratings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "my-ratings"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('berisi media yang dirating', () => {",
+                  "  const ids = pm.response.json().data.map((rating) => rating.media_id);",
+                  "  pm.expect(ids).to.include(Number(pm.variables.get('rating_media_id')));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah rating menjadi 5 (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('nilai 5 = Sangat baik', () => pm.expect(pm.response.json().data).to.include({ nilai: 5, label: 'Sangat baik' }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus rating (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lihat rating yang sudah dihapus (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah rating yang tidak ada (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 3}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus rating yang tidak ada (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/{{rating_media_id}}/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "{{rating_media_id}}",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rating media yang tidak ada (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/medias/999999/rating",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "medias",
+                "999999",
+                "rating"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nilai\": 4}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Logout",
       "item": [
         {
           "name": "Logout (200)",

@@ -47,6 +47,14 @@ class Pengguna extends Authenticatable implements JWTSubject
         return $this->hasMany(Media::class, 'creator_id');
     }
 
+    /**
+     * Rating yang diberikan pengguna.
+     */
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class);
+    }
+
     public function hasRole(string ...$roles): bool
     {
         return in_array($this->role, $roles, true);

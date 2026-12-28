@@ -39,6 +39,11 @@ class Media extends Model
         return $this->belongsTo(Pengguna::class, 'creator_id');
     }
 
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class);
+    }
+
     /**
      * URL publik poster. Poster unggahan dibaca lewat symlink
      * public/storage -> storage/app/public, poster contoh langsung dari public.
